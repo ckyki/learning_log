@@ -1,0 +1,11 @@
+{% extends "learning_logs/base.html" %}
+
+{% block content %}
+  <div class="p-5 mb-4 bg-light rounded-3 border">
+    <div class="container-fluid py-3">
+      <h1 class="display-5 fw-bold">Отслеживай свой прогресс</h1>
+      <p class="col-md-8 fs-4">Создавай свой собственный журнал обучения и записывай всё, что узнаёшь по любой теме.</p>
+      <a class="btn btn-primary btn-lg" href="{% url 'users:register' %}">Начать прямо сейчас &raquo;</a>
+    </div>
+  </div>
+{% endblock content %}
