@@ -45,17 +45,20 @@
       field.parentNode.insertBefore(wrapper, field);
       wrapper.appendChild(field);
 
+      const isTextarea = field.tagName.toLowerCase() === "textarea";
+      const btnPos = isTextarea ? "bottom:10px;" : "top:50%; transform:translateY(-50%);";
+
       const toggleBtn = document.createElement("button");
       toggleBtn.type = "button";
       toggleBtn.textContent = "😀";
       toggleBtn.title = "Вставить эмодзи";
-      toggleBtn.style.cssText = "position:absolute; right:10px; bottom:10px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.25); border-radius:8px; padding:4px 9px; font-size:1.15rem; cursor:pointer; z-index:5; transition:background 0.15s;";
+      toggleBtn.style.cssText = `position:absolute; right:10px; ${btnPos} background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.25); border-radius:8px; padding:4px 9px; font-size:1.15rem; line-height:1.2; cursor:pointer; z-index:5; transition:background 0.15s;`;
       toggleBtn.onmouseover = () => toggleBtn.style.background = "rgba(255,255,255,0.22)";
       toggleBtn.onmouseout = () => toggleBtn.style.background = "rgba(255,255,255,0.12)";
       toggleBtn.onmousedown = (e) => e.preventDefault();
 
       const popup = document.createElement("div");
-      popup.style.cssText = "display:none; position:absolute; left:calc(100% + 48px); bottom:0; width:340px; background:rgba(15,19,28,0.98); backdrop-filter:blur(14px); border:1px solid rgba(255,255,255,0.22); border-radius:14px; padding:12px; box-shadow:0 12px 32px rgba(0,0,0,0.75); z-index:100; grid-template-columns:repeat(6, 1fr); gap:6px;";
+      popup.style.cssText = "display:none; position:absolute; left:calc(100% + 48px); top:0; width:340px; background:rgba(15,19,28,0.98); backdrop-filter:blur(14px); border:1px solid rgba(255,255,255,0.22); border-radius:14px; padding:12px; box-shadow:0 12px 32px rgba(0,0,0,0.75); z-index:100; grid-template-columns:repeat(6, 1fr); gap:6px;";
       popup.onmousedown = (e) => e.preventDefault();
 
       const emojis = [
