@@ -1,10 +1,71 @@
 {% extends "learning_logs/base.html" %}
+{% block main_class %}{% endblock main_class %}
 
 {% block content %}
-  <p>Add a new topic:</p>
-  <form action="{% url 'learning_logs:new_topic' %}" method='post'>
+<style>
+  .glass-panel {
+    max-width: 520px;
+    margin: 40px auto;
+    padding: 32px;
+    border-radius: 18px;
+    background: rgba(20, 24, 34, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    color: #fff;
+  }
+  .glass-panel input[type="text"] {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    border-radius: 10px;
+    padding: 12px 14px;
+    outline: none;
+  }
+  .glass-panel input[type="text"]:focus {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+  }
+  .glass-panel label {
+    font-size: 0.95rem;
+    color: #cbd5e1;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .btn-glow {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    border: none;
+    border-radius: 10px;
+    padding: 10px 22px;
+    font-weight: 600;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn-glow:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+  }
+</style>
+
+<div class="glass-panel">
+  <h2 class="fw-bold mb-1">Новая тема</h2>
+  <p style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 24px;">
+    Укажите название раздела для ваших заметок
+  </p>
+
+  <form action="{% url 'learning_logs:new_topic' %}" method="post">
     {% csrf_token %}
-    {{ form.as_p }}
-    <button name="submit">Add topic</button>
+    <div class="mb-4">
+      <label for="id_text">Название темы</label>
+      {{ form.text }}
+    </div>
+
+    <div class="d-flex gap-2">
+      <button type="submit" name="submit" class="btn btn-primary btn-glow">Создать тему</button>
+      <a href="{% url 'learning_logs:topics' %}" class="btn btn-outline-light" style="border-radius: 10px; padding: 10px 18px;">Отмена</a>
+    </div>
   </form>
+</div>
 {% endblock content %}

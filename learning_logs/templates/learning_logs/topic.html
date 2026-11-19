@@ -1,22 +1,150 @@
 {% extends "learning_logs/base.html" %}
+{% block main_class %}{% endblock main_class %}
 
 {% block content %}
-  <p>Topic: {{ topic }}</p>
-  <p>Entries:</p>
-  <p>
-    <a href="{% url 'learning_logs:new_entry' topic.id %}">Add new entry</a>
-  </p>
-  <ul>
+<style>
+  .glass-panel {
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 32px;
+    border-radius: 18px;
+    background: rgba(20, 24, 34, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    color: #fff;
+  }
+  .entry-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 16px;
+  }
+  .entry-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.85rem;
+    color: #94a3b8;
+  }
+  .entry-body {
+    color: #e2e8f0;
+    line-height: 1.6;
+    font-size: 1rem;
+  }
+  .btn-glow {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-weight: 600;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn-glow:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+  }
+  .commit-history {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.15);
+  }
+  .commit-timeline {
+    border-left: 2px solid #3b82f6;
+    margin-left: 8px;
+    padding-left: 18px;
+  }
+  .commit-item {
+    position: relative;
+    margin-bottom: 12px;
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  .commit-item::before {
+    content: "";
+    position: absolute;
+    left: -24px;
+    top: 14px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #3b82f6;
+    box-shadow: 0 0 8px #3b82f6;
+  }
+  .commit-meta {
+    font-size: 0.78rem;
+    color: #60a5fa;
+    font-family: monospace;
+    margin-bottom: 4px;
+  }
+  .commit-text {
+    font-size: 0.9rem;
+    color: #cbd5e1;
+  }
+</style>
+
+<div class="glass-panel">
+  <div class="mb-3">
+    <a href="{% url 'learning_logs:topics' %}" class="text-info text-decoration-none" style="font-size: 0.9rem;">
+      &larr; Назад к списку тем
+    </a>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <h2 class="fw-bold mb-0">{{ topic }}</h2>
+    <a href="{% url 'learning_logs:new_entry' topic.id %}" class="btn btn-primary btn-glow">+ Добавить запись</a>
+  </div>
+
   {% for entry in entries %}
-    <li>
-      <p>{{ entry.date_added|date:'M d, Y H:i' }}</p>
-      <p>{{ entry.text|linebreaks }}</p>
-      <p>
-        <a href="{% url 'learning_logs:edit_entry' entry.id %}">Edit entry</a>
-      </p>
-    </li>
+    <div class="entry-card">
+      <div class="entry-header">
+        <span>Создано: {{ entry.date_added|date:'d.m.Y H:i' }}</span>
+        <div class="d-flex gap-2">
+          {% if entry.history.count > 0 %}
+            <button type="button" class="btn btn-outline-secondary btn-sm text-light" style="border-radius: 8px;" onclick="const el = document.getElementById('hist-{{ entry.id }}'); el.style.display = el.style.display === 'none' ? 'block' : 'none';">
+              История ({{ entry.history.count }})
+            </button>
+          {% endif %}
+          <a href="{% url 'learning_logs:edit_entry' entry.id %}" class="btn btn-outline-info btn-sm" style="border-radius: 8px;">
+            Редактировать
+          </a>
+        </div>
+      </div>
+
+      <div class="entry-body">
+        {{ entry.text|linebreaks }}
+        {% if entry.image %}
+          <img src="{{ entry.image.url }}" alt="Фото к записи" class="img-fluid rounded-3 mt-2" style="max-height: 420px; border: 1px solid rgba(255,255,255,0.15);">
+        {% endif %}
+      </div>
+
+      {% if entry.history.count > 0 %}
+        <div id="hist-{{ entry.id }}" class="commit-history" style="display: none;">
+          <div style="font-size: 0.82rem; color: #94a3b8; margin-bottom: 10px;">
+            История изменений (коммиты):
+          </div>
+          <div class="commit-timeline">
+            {% for h in entry.history.all %}
+              <div class="commit-item">
+                <div class="commit-meta">commit #{{ h.id }} • {{ h.edited_at|date:'d.m.Y H:i:s' }}</div>
+                <div class="commit-text">{{ h.text|linebreaksbr }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
   {% empty %}
-    <li>По этой теме еще нет записей.</li>
+    <div class="text-center py-4" style="color: #94a3b8;">
+      По этой теме ещё нет записей. Нажмите «+ Добавить запись», чтобы создать первую!
+    </div>
   {% endfor %}
-  </ul>
+</div>
 {% endblock content %}

@@ -1,11 +1,188 @@
 {% extends "learning_logs/base.html" %}
+{% block main_class %}{% endblock main_class %}
 
 {% block content %}
-  <div class="p-5 mb-4 bg-light rounded-3 border">
-    <div class="container-fluid py-3">
-      <h1 class="display-5 fw-bold">Отслеживай свой прогресс</h1>
-      <p class="col-md-8 fs-4">Создавай свой собственный журнал обучения и записывай всё, что узнаёшь по любой теме.</p>
-      <a class="btn btn-primary btn-lg" href="{% url 'users:register' %}">Начать прямо сейчас &raquo;</a>
+<style>
+  .hero-card {
+    max-width: 780px;
+    margin: 40px auto;
+    padding: 44px;
+    border-radius: 20px;
+    background: rgba(20, 24, 34, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    color: #fff;
+    position: relative;
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .hero-title {
+    font-size: 2.3rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    line-height: 1.2;
+  }
+  .hero-text {
+    color: #cbd5e1;
+    font-size: 1.1rem;
+    line-height: 1.55;
+    margin-bottom: 24px;
+  }
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .stat-box {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 14px 16px;
+    transition: background 0.25s ease, border-color 0.25s ease;
+  }
+  .stat-num {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #60a5fa;
+  }
+  .stat-lbl {
+    font-size: 0.82rem;
+    color: #94a3b8;
+  }
+  .btn-glow {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    border: none;
+    border-radius: 12px;
+    padding: 12px 28px;
+    font-weight: 600;
+    font-size: 1.05rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn-glow:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.5);
+  }
+  .panic-btn {
+    position: absolute;
+    bottom: 20px;
+    right: 24px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    background: rgba(239, 68, 68, 0.2);
+    border: 1px solid rgba(239, 68, 68, 0.5);
+    color: #fca5a5;
+    border-radius: 8px;
+    padding: 0 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .panic-btn:hover {
+    background: rgba(239, 68, 68, 0.35);
+    color: #fff;
+  }
+
+  /* Строгий академический режим */
+  body.study-mode {
+    background-image: linear-gradient(rgba(241, 245, 249, 0.94), rgba(241, 245, 249, 0.94)),
+                      repeating-linear-gradient(0deg, #cbd5e1 0px, #cbd5e1 1px, transparent 1px, transparent 28px),
+                      repeating-linear-gradient(90deg, #cbd5e1 0px, #cbd5e1 1px, transparent 1px, transparent 28px) !important;
+    background-size: auto !important;
+  }
+  .hero-card.study-card {
+    background: #ffffff;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    backdrop-filter: none;
+  }
+  .hero-card.study-card .hero-text {
+    color: #475569;
+  }
+  .hero-card.study-card .stat-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+  }
+  .hero-card.study-card .stat-num {
+    color: #1e40af;
+  }
+  .hero-card.study-card .stat-lbl {
+    color: #64748b;
+  }
+  .panic-btn.stealth-btn {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #64748b;
+    font-weight: 500;
+    font-size: 0.8rem;
+  }
+  .panic-btn.stealth-btn:hover {
+    background: #e2e8f0;
+    color: #334155;
+  }
+</style>
+
+<div class="hero-card" id="hero-card">
+  <h1 class="hero-title">Учебный журнал • Learning Log</h1>
+  <p class="hero-text">
+    Персональный конспект, статистика прогресса и хронология изучения учебных дисциплин.
+  </p>
+
+  {% if user.is_authenticated %}
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-num">{{ topics_count }}</div>
+        <div class="stat-lbl">Активных тем</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">{{ entries_count }}</div>
+        <div class="stat-lbl">Всего записей</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">ИС-27</div>
+        <div class="stat-lbl">Учебный поток</div>
+      </div>
     </div>
-  </div>
+    <a class="btn btn-primary btn-glow" href="{% url 'learning_logs:topics' %}">Перейти к моим темам &raquo;</a>
+  {% else %}
+    <a class="btn btn-primary btn-glow" href="{% url 'users:register' %}">Начать прямо сейчас &raquo;</a>
+  {% endif %}
+
+  <button type="button" class="panic-btn" id="panic-btn" onclick="togglePanicMode()">🚨 Препод идёт!</button>
+</div>
+
+<script>
+  function applyPanicState(isPanic) {
+    const card = document.getElementById("hero-card");
+    const btn = document.getElementById("panic-btn");
+
+    if (isPanic) {
+      document.body.classList.add("study-mode");
+      card.classList.add("study-card");
+      btn.textContent = "Светлая тема";
+      btn.classList.add("stealth-btn");
+    } else {
+      document.body.classList.remove("study-mode");
+      card.classList.remove("study-card");
+      btn.textContent = "🚨 Препод идёт!";
+      btn.classList.remove("stealth-btn");
+    }
+  }
+
+  function togglePanicMode() {
+    const nextState = localStorage.getItem("panicMode") !== "1";
+    localStorage.setItem("panicMode", nextState ? "1" : "0");
+    applyPanicState(nextState);
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    if (localStorage.getItem("panicMode") === "1") {
+      applyPanicState(true);
+    }
+  });
+</script>
 {% endblock content %}

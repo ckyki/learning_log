@@ -1,10 +1,114 @@
 {% extends "learning_logs/base.html" %}
+{% block main_class %}{% endblock main_class %}
 
 {% block content %}
+<style>
+  .auth-card {
+    max-width: 440px;
+    margin: 30px auto;
+    padding: 32px;
+    border-radius: 16px;
+    background: rgba(20, 24, 34, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    color: #fff;
+  }
+  .auth-card h2 {
+    font-weight: 700;
+    margin-bottom: 6px;
+    text-align: center;
+  }
+  .auth-subtitle {
+    color: #a0aec0;
+    font-size: 0.9rem;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .auth-card input[type="text"],
+  .auth-card input[type="password"] {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    border-radius: 10px;
+    padding: 10px 14px;
+    outline: none;
+  }
+  .auth-card input:focus {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+  }
+  .auth-card label {
+    font-size: 0.9rem;
+    color: #cbd5e1;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .helptext {
+    display: block;
+    font-size: 0.78rem;
+    color: #94a3b8;
+    margin-top: 5px;
+    line-height: 1.35;
+  }
+  .helptext ul {
+    padding-left: 18px;
+    margin-bottom: 0;
+  }
+  .errorlist {
+    list-style: none;
+    padding: 8px 12px;
+    margin-top: 6px;
+    border-radius: 8px;
+    background: rgba(239, 68, 68, 0.2);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #fca5a5;
+    font-size: 0.82rem;
+  }
+  .btn-glow {
+    background: linear-gradient(135deg, #10b981, #059669);
+    border: none;
+    border-radius: 10px;
+    padding: 11px;
+    font-weight: 600;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn-glow:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45);
+  }
+</style>
+
+<div class="auth-card">
+  <h2>Создать аккаунт</h2>
+  <p class="auth-subtitle">Присоединяйтесь к Learning Log</p>
+
   <form method="post" action="{% url 'users:register' %}">
     {% csrf_token %}
-    {{ form.as_p }}
-    <button name="submit">Register</button>
+
+    {% for field in form %}
+      <div class="mb-3">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}
+          <span class="helptext">{{ field.help_text|safe }}</span>
+        {% endif %}
+        {% if field.errors %}
+          {{ field.errors }}
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    <button type="submit" name="submit" class="btn btn-success btn-glow w-100 mt-2">Зарегистрироваться</button>
     <input type="hidden" name="next" value="{% url 'learning_logs:index' %}" />
   </form>
+
+  <div class="text-center mt-4" style="font-size: 0.9rem; color: #a0aec0;">
+    Уже есть аккаунт?
+    <a href="{% url 'users:login' %}" class="text-info text-decoration-none fw-semibold">Войти</a>
+  </div>
+</div>
 {% endblock content %}

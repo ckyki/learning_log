@@ -13,7 +13,7 @@
     <div class="container">
         <a class="navbar-brand" href="{% url 'learning_logs:index' %}">Learning Log - Аваков ИС-27</a>
       <div class="navbar-nav me-auto">
-        <a class="nav-link" href="{% url 'learning_logs:topics' %}">Topics</a>
+        <a class="nav-link" href="{% url 'learning_logs:topics' %}">Темы</a>
       </div>
       <div class="navbar-nav ms-auto align-items-center">
         {% if user.is_authenticated %}
@@ -30,9 +30,72 @@
     </div>
   </nav>
 
-  <main class="container bg-white bg-opacity-75 p-4 rounded-3">
+  <main class="container {% block main_class %}bg-white bg-opacity-75 p-4 rounded-3{% endblock main_class %}">
     {% block content %}{% endblock content %}
   </main>
 
 </body>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const field = document.getElementById("id_text");
+      if (!field) return;
+
+      const wrapper = document.createElement("div");
+      wrapper.style.position = "relative";
+      field.parentNode.insertBefore(wrapper, field);
+      wrapper.appendChild(field);
+
+      const toggleBtn = document.createElement("button");
+      toggleBtn.type = "button";
+      toggleBtn.textContent = "😀";
+      toggleBtn.title = "Вставить эмодзи";
+      toggleBtn.style.cssText = "position:absolute; right:10px; bottom:10px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.25); border-radius:8px; padding:4px 9px; font-size:1.15rem; cursor:pointer; z-index:5; transition:background 0.15s;";
+      toggleBtn.onmouseover = () => toggleBtn.style.background = "rgba(255,255,255,0.22)";
+      toggleBtn.onmouseout = () => toggleBtn.style.background = "rgba(255,255,255,0.12)";
+      toggleBtn.onmousedown = (e) => e.preventDefault();
+
+      const popup = document.createElement("div");
+      popup.style.cssText = "display:none; position:absolute; left:calc(100% + 48px); bottom:0; width:340px; background:rgba(15,19,28,0.98); backdrop-filter:blur(14px); border:1px solid rgba(255,255,255,0.22); border-radius:14px; padding:12px; box-shadow:0 12px 32px rgba(0,0,0,0.75); z-index:100; grid-template-columns:repeat(6, 1fr); gap:6px;";
+      popup.onmousedown = (e) => e.preventDefault();
+
+      const emojis = [
+        "😂","🤣","😭","😍","😎","🤔","😅","😊","🥳",
+        "🤯","😱","😡","🤡","💀","👻","💩","🤝","🙏",
+        "👍","👎","👏","🙌","🔥","❤️","💔","💯","✨",
+        "🎉","🚀","👑","💡","📌","✅","❌","💻","🎮"
+      ];
+
+      emojis.forEach(emoji => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.textContent = emoji;
+        item.style.cssText = "background:transparent; border:none; border-radius:8px; padding:5px 0; font-size:1.4rem; cursor:pointer; transition:transform 0.1s, background 0.1s;";
+        item.onmouseover = () => { item.style.background = "rgba(255,255,255,0.14)"; item.style.transform = "scale(1.15)"; };
+        item.onmouseout = () => { item.style.background = "transparent"; item.style.transform = "scale(1)"; };
+        item.onmousedown = (e) => e.preventDefault();
+        item.onclick = () => {
+          const start = field.selectionStart || field.value.length;
+          const end = field.selectionEnd || field.value.length;
+          field.value = field.value.substring(0, start) + emoji + field.value.substring(end);
+          field.focus();
+          field.selectionStart = field.selectionEnd = start + emoji.length;
+        };
+        popup.appendChild(item);
+      });
+
+      toggleBtn.onclick = (e) => {
+        e.stopPropagation();
+        popup.style.display = popup.style.display === "none" ? "grid" : "none";
+      };
+
+      document.addEventListener("click", (e) => {
+        if (!popup.contains(e.target) && e.target !== toggleBtn) {
+          popup.style.display = "none";
+        }
+      });
+
+      wrapper.appendChild(toggleBtn);
+      wrapper.appendChild(popup);
+    });
+  </script>
 </html>
